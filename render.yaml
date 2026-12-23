@@ -1,14 +1,22 @@
+databases:
+  - name: maaras-props-db
+    plan: free
+
 services:
   - type: web
     name: maaras-props
     runtime: node
     plan: free
     buildCommand: npm install && npm run build
-    startCommand: npm run start
+    startCommand: node --max-old-space-size=256 ./node_modules/next/dist/bin/next start -H 0.0.0.0
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
         value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: maaras-props-db
+          property: connectionString
       - key: ADMIN_USERNAME
         value: admin
       - key: ADMIN_PASSWORD
@@ -17,10 +25,6 @@ services:
         generateValue: true
       - key: NEXT_PUBLIC_SITE_URL
         sync: false
-      # Optional: omit DATABASE_URL to use the built-in embedded PGlite database (.data/pgdata).
-      # Add a PostgreSQL connection string in Render Environment if you need data to persist across redeploys:
-      # - key: DATABASE_URL
-      #   sync: false
       # Optional Cloudinary configuration for persistent admin uploads:
       # - key: CLOUDINARY_CLOUD_NAME
       #   sync: false
