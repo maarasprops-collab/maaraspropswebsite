@@ -1,0 +1,22 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+
+# Local embedded PostgreSQL & uploads
+/.data/
+/public/uploads/
+
+# Env
+.env
+.env*.local
+
+# Debug
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
