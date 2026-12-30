@@ -60,9 +60,9 @@ export function BrandHighlightsSection({ settings }: { settings: SiteSettings })
                 <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C5A059]/45 bg-[#FAF7F0] text-[#C5A059]">
                   <Icon className="h-4 w-4" />
                 </div>
-                <h3 className="mt-3 font-serif text-lg font-semibold text-[#191919]">
+                <p className="mt-3 font-serif text-lg font-semibold text-[#191919]">
                   {item.title}
-                </h3>
+                </p>
                 <p className="mt-0.5 text-xs leading-relaxed text-[#5C5349]">
                   {item.subtitle}
                 </p>
@@ -75,6 +75,14 @@ export function BrandHighlightsSection({ settings }: { settings: SiteSettings })
   );
 }
 
+const CATEGORY_SEO_HEADINGS: Record<string, string> = {
+  "metal-props": "Metal Wedding Props",
+  "fiber-props": "Decorative Pillars for Wedding",
+  "artificial-flowers": "Artificial Flowers for Wedding Decoration Madurai",
+  "chandeliers-lighting": "Wedding Chandeliers",
+  "wedding-backdrops": "Wedding Backdrop Suppliers",
+};
+
 export function ShopByCategorySection({ categories }: { categories: Category[] }) {
   return (
     <section className="py-16 sm:py-24">
@@ -85,7 +93,7 @@ export function ShopByCategorySection({ categories }: { categories: Category[] }
               Curated Departments
             </p>
             <h2 className="mt-2 font-serif text-3xl font-medium text-[#191919] sm:text-4xl lg:text-5xl">
-              Shop by Category
+              Event Decoration Supplies in Madurai
             </h2>
           </div>
           <Link
@@ -122,9 +130,9 @@ export function ShopByCategorySection({ categories }: { categories: Category[] }
                   <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#C5A059]">
                     {cat.product_count ? `${cat.product_count} Pieces` : "Collection"}
                   </p>
-                  <h3 className="mt-1 font-serif text-2xl font-medium leading-snug">
-                    {cat.name}
-                  </h3>
+                  <h2 className="mt-1 font-serif text-2xl font-medium leading-snug">
+                    {CATEGORY_SEO_HEADINGS[cat.slug] ?? cat.name}
+                  </h2>
                   <span className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#E6D1BD] transition-transform duration-300 group-hover:translate-x-1 group-hover:text-[#C5A059]">
                     Explore Collection <ArrowRight className="h-3.5 w-3.5" />
                   </span>
@@ -150,7 +158,7 @@ export function BestSellingSection({ products }: { products: Product[] }) {
               Signature Selection
             </p>
             <h2 className="mt-2 font-serif text-3xl font-medium text-[#191919] sm:text-4xl lg:text-5xl">
-              Most Loved Collections
+              Wedding Stage Decoration Props
             </h2>
           </div>
           <Link
@@ -212,7 +220,7 @@ export function PromotionalBannerSection({ banner }: { banner?: Banner }) {
               Editorial Feature
             </span>
             <h2 className="mt-4 font-serif text-3xl font-medium leading-tight sm:text-4xl lg:text-5xl">
-              {title}
+              Wedding Decoration Materials in Madurai
             </h2>
             <p className="mt-5 max-w-lg text-sm leading-relaxed text-[#E6D1BD]/90 sm:text-base">
               {subtitle}

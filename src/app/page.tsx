@@ -1,4 +1,5 @@
 import React from "react";
+import type { Metadata } from "next";
 import {
   getBanners,
   getCategories,
@@ -25,6 +26,37 @@ import {
 } from "@/components/home/HomeSections";
 
 export const dynamic = "force-dynamic";
+
+const HOMEPAGE_TITLE = "Wedding Props Supplier in Madurai | MAARA’S PROPS";
+const HOMEPAGE_DESCRIPTION =
+  "Explore wedding props, metal arches, decorative pillars, chandeliers and wedding backdrops from MAARA’S PROPS in Madurai. Contact us for product enquiries and bulk orders.";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: HOMEPAGE_TITLE,
+  },
+  description: HOMEPAGE_DESCRIPTION,
+  keywords:
+    "wedding props supplier in Madurai, event decoration supplies in Madurai, wedding decoration materials in Madurai, metal wedding props, wedding stage decoration props, wedding backdrop suppliers, decorative pillars for wedding, wedding chandeliers, artificial flowers for wedding decoration, wedding props manufacturer, wedding props wholesale, event decor props",
+  alternates: {
+    canonical: "https://www.maarasprops.com/",
+  },
+  openGraph: {
+    title: HOMEPAGE_TITLE,
+    description: HOMEPAGE_DESCRIPTION,
+    url: "https://www.maarasprops.com/",
+    type: "website",
+    siteName: "MAARA’S PROPS",
+    images: [
+      {
+        url: "/images/placeholders/hero-1.jpg",
+        width: 1200,
+        height: 675,
+        alt: "MAARA’S PROPS Luxury Wedding Props in Madurai",
+      },
+    ],
+  },
+};
 
 export default async function HomePage() {
   const [

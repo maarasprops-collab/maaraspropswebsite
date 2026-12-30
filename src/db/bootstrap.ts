@@ -22,27 +22,34 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
     );
     const val = existingSettings.rows[0]?.value;
     if (val) {
-      const needsUpdate =
+      const needsBrandSync =
         !val.logoUrl ||
         val.logoUrl === "" ||
         val.brandName === "MAARAS PROPS" ||
         val.instagramUrl === "https://www.instagram.com/maaras_props/";
+      const needsEmailSync =
+        !val.email || val.email === "enquiries@maarasprops.example";
 
-      if (needsUpdate) {
+      if (needsBrandSync || needsEmailSync) {
         const updated = {
           ...val,
-          brandName: DEFAULT_SITE_SETTINGS.brandName,
-          tagline: DEFAULT_SITE_SETTINGS.tagline,
-          logoUrl:
-            !val.logoUrl || val.logoUrl === ""
-              ? DEFAULT_SITE_SETTINGS.logoUrl
-              : val.logoUrl,
-          instagramUrl: DEFAULT_SITE_SETTINGS.instagramUrl,
-          seoTitle: DEFAULT_SITE_SETTINGS.seoTitle,
-          assetVerificationNotes: {
-            ...((val.assetVerificationNotes as Record<string, unknown>) || {}),
-            logoVerified: true,
-          },
+          ...(needsBrandSync
+            ? {
+                brandName: DEFAULT_SITE_SETTINGS.brandName,
+                tagline: DEFAULT_SITE_SETTINGS.tagline,
+                logoUrl:
+                  !val.logoUrl || val.logoUrl === ""
+                    ? DEFAULT_SITE_SETTINGS.logoUrl
+                    : val.logoUrl,
+                instagramUrl: DEFAULT_SITE_SETTINGS.instagramUrl,
+                seoTitle: DEFAULT_SITE_SETTINGS.seoTitle,
+                assetVerificationNotes: {
+                  ...((val.assetVerificationNotes as Record<string, unknown>) || {}),
+                  logoVerified: true,
+                },
+              }
+            : {}),
+          ...(needsEmailSync ? { email: DEFAULT_SITE_SETTINGS.email } : {}),
         };
         await db.query(
           "UPDATE site_settings SET value = $1::jsonb, updated_at = NOW() WHERE key = 'site'",

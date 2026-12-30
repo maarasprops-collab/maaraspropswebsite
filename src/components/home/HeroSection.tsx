@@ -92,7 +92,7 @@ export function HeroSection({ slides }: { slides: Banner[] }) {
           </div>
 
           <h1 className="mt-5 font-serif text-4xl font-medium leading-[1.08] tracking-tight text-[#FAF7F0] sm:text-5xl lg:text-6xl">
-            {current.title}
+            Wedding Props &amp; Décor Supplier in Madurai
           </h1>
 
           {current.subtitle && (

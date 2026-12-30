@@ -8,7 +8,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   announcementEnabled: true,
   whatsappNumber: "919080357926",
   phoneDisplay: "+91 90803 57926",
-  email: "enquiries@maarasprops.example",
+  email: "maarasprops@gmail.com",
   address:
     "Santhana Mariyamman Kovil Street, Jeeva Nagar, Madurai, Tamil Nadu 625011",
   googleMapsUrl: "",
