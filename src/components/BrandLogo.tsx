@@ -9,12 +9,12 @@ interface BrandLogoProps {
 }
 
 export function BrandLogo({
-  logoUrl = "/images/maaras-logo.jpg",
+  logoUrl = "/images/maaras-logo.webp",
   brandName = "MAARA’S PROPS",
   variant = "dark",
   compact = false,
 }: BrandLogoProps) {
-  const resolvedLogo = logoUrl && logoUrl.trim().length > 0 ? logoUrl : "/images/maaras-logo.jpg";
+  const resolvedLogo = logoUrl && logoUrl.trim().length > 0 ? logoUrl : "/images/maaras-logo.webp";
   const resolvedName = brandName && brandName.trim().length > 0 ? brandName : "MAARA’S PROPS";
 
   const headingColor =

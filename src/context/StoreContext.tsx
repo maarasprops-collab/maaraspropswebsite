@@ -136,7 +136,7 @@ export function StoreProvider({
             name: product.name,
             productCode: product.product_code,
             slug: product.slug,
-            image: product.images?.[0] || "/images/placeholders/cat-metal-props.jpg",
+            image: product.images?.[0] || "/images/placeholders/cat-metal-props.webp",
             categoryName: product.category_name,
             quantity,
             selectedColor: color,

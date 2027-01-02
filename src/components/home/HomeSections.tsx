@@ -118,7 +118,7 @@ export function ShopByCategorySection({ categories }: { categories: Category[] }
                 className="group relative block aspect-[4/5] overflow-hidden rounded-sm border border-[#C5A059]/25 bg-[#191919] luxury-card-shadow"
               >
                 <Image
-                  src={cat.image_url || "/images/placeholders/cat-metal-props.jpg"}
+                  src={cat.image_url || "/images/placeholders/cat-metal-props.webp"}
                   alt={cat.name}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
@@ -185,7 +185,7 @@ export function PromotionalBannerSection({ banner }: { banner?: Banner }) {
   const subtitle =
     banner?.subtitle ||
     "Discover thoughtfully selected décor pieces that bring elegance, beauty, and character to every occasion.";
-  const imageUrl = banner?.image_url || "/images/placeholders/promo-editorial.jpg";
+  const imageUrl = banner?.image_url || "/images/placeholders/promo-editorial.webp";
   const ctaText = banner?.cta_text || "Discover Our Collection";
   const ctaLink = banner?.cta_link || "/products";
 
@@ -361,7 +361,7 @@ export function AboutSection({ settings }: { settings: SiteSettings }) {
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
         <div className="relative aspect-[4/3] overflow-hidden rounded-sm border border-[#C5A059]/35 lg:col-span-6 luxury-card-shadow">
           <Image
-            src={settings.aboutImageUrl || "/images/placeholders/about-showroom.jpg"}
+            src={settings.aboutImageUrl || "/images/placeholders/about-showroom.webp"}
             alt={`${settings.brandName} Studio`}
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"

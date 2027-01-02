@@ -58,7 +58,7 @@ export default async function AboutPage() {
 
           <div className="relative aspect-[4/3] overflow-hidden rounded-sm border border-[#C5A059]/35 lg:col-span-6 luxury-card-shadow">
             <Image
-              src={settings.aboutImageUrl || "/images/placeholders/about-showroom.jpg"}
+              src={settings.aboutImageUrl || "/images/placeholders/about-showroom.webp"}
               alt={`${settings.brandName} Studio`}
               fill
               className="object-cover"

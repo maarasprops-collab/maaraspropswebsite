@@ -27,7 +27,7 @@ export function AdminCategoriesTab({
 }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [imageUrl, setImageUrl] = useState("/images/placeholders/cat-metal-props.jpg");
+  const [imageUrl, setImageUrl] = useState("/images/placeholders/cat-metal-props.webp");
   const [subNames, setSubNames] = useState("");
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -115,7 +115,7 @@ export function AdminCategoriesTab({
           >
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-sm bg-[#F3EDE0]">
               <Image
-                src={cat.image_url || "/images/placeholders/cat-metal-props.jpg"}
+                src={cat.image_url || "/images/placeholders/cat-metal-props.webp"}
                 alt={cat.name}
                 fill
                 className="object-cover"
@@ -159,7 +159,7 @@ export function AdminBannersTab({
   const [subtitle, setSubtitle] = useState("");
   const [ctaText, setCtaText] = useState("Explore Collections");
   const [ctaLink, setCtaLink] = useState("/products");
-  const [imageUrl, setImageUrl] = useState("/images/placeholders/hero-1.jpg");
+  const [imageUrl, setImageUrl] = useState("/images/placeholders/hero-1.webp");
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -293,11 +293,11 @@ export function AdminMediaTab({
 }) {
   const [gTitle, setGTitle] = useState("");
   const [gCat, setGCat] = useState("Weddings");
-  const [gUrl, setGUrl] = useState("/images/placeholders/hero-1.jpg");
+  const [gUrl, setGUrl] = useState("/images/placeholders/hero-1.webp");
   const [gProdId, setGProdId] = useState("");
 
   const [iCaption, setICaption] = useState("");
-  const [iMediaUrl, setIMediaUrl] = useState("/images/placeholders/hero-2.jpg");
+  const [iMediaUrl, setIMediaUrl] = useState("/images/placeholders/hero-2.webp");
   const [iPostUrl, setIPostUrl] = useState("https://www.instagram.com/maaras_props/");
   const [iType, setIType] = useState<"image" | "reel">("image");
 

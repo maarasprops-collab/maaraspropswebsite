@@ -9,6 +9,12 @@ interface DbExec {
   exec: (sql: string) => Promise<void>;
 }
 
+function toWebpAssetPath(url: string): string {
+  return url.startsWith("/images/") && url.endsWith(".jpg")
+    ? url.slice(0, -4) + ".webp"
+    : url;
+}
+
 export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
   await db.exec(SCHEMA_SQL);
 
@@ -16,7 +22,7 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
     "SELECT COUNT(*)::text AS count FROM categories"
   );
   if (Number(existingCat.rows[0]?.count ?? 0) > 0) {
-    // Sync official logo, brand heading, and official Instagram URL if still on initial placeholder defaults
+    // Sync official logo, brand heading, official Instagram URL, email, and WebP asset paths
     const existingSettings = await db.query<{ value: Record<string, unknown> }>(
       "SELECT value FROM site_settings WHERE key = 'site' LIMIT 1"
     );
@@ -29,8 +35,19 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
         val.instagramUrl === "https://www.instagram.com/maaras_props/";
       const needsEmailSync =
         !val.email || val.email === "enquiries@maarasprops.example";
+      const currentLogoUrl = typeof val.logoUrl === "string" ? val.logoUrl : "";
+      const currentAboutImageUrl = typeof val.aboutImageUrl === "string" ? val.aboutImageUrl : "";
+      const currentOccasions = Array.isArray(val.occasions)
+        ? (val.occasions as Array<Record<string, unknown>>)
+        : [];
+      const needsSettingsWebpSync =
+        toWebpAssetPath(currentLogoUrl) !== currentLogoUrl ||
+        toWebpAssetPath(currentAboutImageUrl) !== currentAboutImageUrl ||
+        currentOccasions.some(
+          (o) => typeof o.imageUrl === "string" && toWebpAssetPath(o.imageUrl) !== o.imageUrl
+        );
 
-      if (needsBrandSync || needsEmailSync) {
+      if (needsBrandSync || needsEmailSync || needsSettingsWebpSync) {
         const updated = {
           ...val,
           ...(needsBrandSync
@@ -50,6 +67,23 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
               }
             : {}),
           ...(needsEmailSync ? { email: DEFAULT_SITE_SETTINGS.email } : {}),
+          ...(needsSettingsWebpSync
+            ? {
+                logoUrl: toWebpAssetPath(
+                  currentLogoUrl || DEFAULT_SITE_SETTINGS.logoUrl
+                ),
+                aboutImageUrl: toWebpAssetPath(
+                  currentAboutImageUrl || DEFAULT_SITE_SETTINGS.aboutImageUrl
+                ),
+                occasions: currentOccasions.map((o) => ({
+                  ...o,
+                  imageUrl:
+                    typeof o.imageUrl === "string"
+                      ? toWebpAssetPath(o.imageUrl)
+                      : o.imageUrl,
+                })),
+              }
+            : {}),
         };
         await db.query(
           "UPDATE site_settings SET value = $1::jsonb, updated_at = NOW() WHERE key = 'site'",
@@ -57,6 +91,34 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
         );
       }
     }
+
+    await db.query(
+      "UPDATE categories SET image_url = regexp_replace(image_url, '\\.jpg$', '.webp') WHERE image_url LIKE '/images/%.jpg'"
+    );
+    await db.query(
+      "UPDATE banners SET image_url = regexp_replace(image_url, '\\.jpg$', '.webp') WHERE image_url LIKE '/images/%.jpg'"
+    );
+    await db.query(
+      "UPDATE gallery_items SET image_url = regexp_replace(image_url, '\\.jpg$', '.webp') WHERE image_url LIKE '/images/%.jpg'"
+    );
+    await db.query(
+      "UPDATE instagram_posts SET media_url = regexp_replace(media_url, '\\.jpg$', '.webp') WHERE media_url LIKE '/images/%.jpg'"
+    );
+    const prodRes = await db.query<{ id: number; images: string[] }>(
+      "SELECT id, images FROM products WHERE images::text LIKE '%/images/%.jpg%'"
+    );
+    for (const row of prodRes.rows) {
+      if (Array.isArray(row.images)) {
+        const nextImages = row.images.map((img) =>
+          typeof img === "string" ? toWebpAssetPath(img) : img
+        );
+        await db.query("UPDATE products SET images = $1::jsonb WHERE id = $2", [
+          JSON.stringify(nextImages),
+          row.id,
+        ]);
+      }
+    }
+
     return;
   }
 
@@ -66,7 +128,7 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       name: "Metal Props",
       slug: "metal-props",
       description: "Brushed gold geometric arches, minar sets, metal stands, and modular stage frames.",
-      image_url: "/images/placeholders/cat-metal-props.jpg",
+      image_url: "/images/placeholders/cat-metal-props.webp",
       display_order: 1,
       subs: [
         { name: "Metal Arches & Frames", slug: "metal-arches-frames" },
@@ -78,7 +140,7 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       name: "Fiber Props",
       slug: "fiber-props",
       description: "Sculpted architectural pillars, carved console tables, and heritage photo frames.",
-      image_url: "/images/placeholders/cat-fiber-pillars.jpg",
+      image_url: "/images/placeholders/cat-fiber-pillars.webp",
       display_order: 2,
       subs: [
         { name: "Decorative Pillars", slug: "decorative-pillars" },
@@ -90,7 +152,7 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       name: "Artificial Flowers",
       slug: "artificial-flowers",
       description: "Botanical silk rose runners, cascading orchid sprays, and luxury floral garlands.",
-      image_url: "/images/placeholders/cat-flowers.jpg",
+      image_url: "/images/placeholders/cat-flowers.webp",
       display_order: 3,
       subs: [
         { name: "Floral Runners & Mats", slug: "floral-runners-mats" },
@@ -102,7 +164,7 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       name: "Chandeliers & Lighting",
       slug: "chandeliers-lighting",
       description: "Multi-tier crystal chandeliers, amber LED hangings, and pathway lighting columns.",
-      image_url: "/images/placeholders/cat-chandeliers.jpg",
+      image_url: "/images/placeholders/cat-chandeliers.webp",
       display_order: 4,
       subs: [
         { name: "Crystal Chandeliers", slug: "crystal-chandeliers" },
@@ -114,7 +176,7 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       name: "Vases & Centerpieces",
       slug: "vases-centerpieces",
       description: "Trumpet gold vases, faceted crystal candelabras, and luxury table centerpieces.",
-      image_url: "/images/placeholders/cat-vases-centerpieces.jpg",
+      image_url: "/images/placeholders/cat-vases-centerpieces.webp",
       display_order: 5,
       subs: [
         { name: "Metal & Crystal Vases", slug: "metal-crystal-vases" },
@@ -125,7 +187,7 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       name: "Wedding Backdrops",
       slug: "wedding-backdrops",
       description: "Carved ivory mandap panels, silk drape frames, and statement stage backdrops.",
-      image_url: "/images/placeholders/prod-backdrop.jpg",
+      image_url: "/images/placeholders/prod-backdrop.webp",
       display_order: 6,
       subs: [
         { name: "Stage & Mandap Backdrops", slug: "stage-mandap-backdrops" },
@@ -136,7 +198,7 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       name: "Traditional Wedding Décor",
       slug: "traditional-wedding-decor",
       description: "Hammered brass urlis, lotus pedestals, and heritage ceremonial accents.",
-      image_url: "/images/placeholders/cat-traditional-urli.jpg",
+      image_url: "/images/placeholders/cat-traditional-urli.webp",
       display_order: 7,
       subs: [
         { name: "Brass & Fiber Urlis", slug: "brass-fiber-urlis" },
@@ -147,7 +209,7 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       name: "LED Decorative Lights",
       slug: "led-decorative-lights-collection",
       description: "Warm crystal pathway lamps, hanging opal pendants, and ambient event luminaires.",
-      image_url: "/images/placeholders/prod-led-lights.jpg",
+      image_url: "/images/placeholders/prod-led-lights.webp",
       display_order: 8,
       subs: [
         { name: "Crystal Pathway Lamps", slug: "crystal-pathway-lamps" },
@@ -194,8 +256,8 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       available_colors: ["Brushed Royal Gold", "Champagne Gold", "Matte Ivory"],
       occasions: ["Weddings", "Engagements", "Receptions"],
       images: [
-        "/images/placeholders/cat-metal-props.jpg",
-        "/images/placeholders/hero-1.jpg",
+        "/images/placeholders/cat-metal-props.webp",
+        "/images/placeholders/hero-1.webp",
       ],
       is_bestseller: true,
       is_new_arrival: false,
@@ -215,8 +277,8 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       available_colors: ["Warm Ivory & Gold", "Pure Ivory", "Champagne Stone"],
       occasions: ["Weddings", "Receptions", "Traditional Ceremonies"],
       images: [
-        "/images/placeholders/cat-fiber-pillars.jpg",
-        "/images/placeholders/hero-3.jpg",
+        "/images/placeholders/cat-fiber-pillars.webp",
+        "/images/placeholders/hero-3.webp",
       ],
       is_bestseller: true,
       is_new_arrival: false,
@@ -236,8 +298,8 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       available_colors: ["Antique Brass & Clear Crystal", "Champagne Gold"],
       occasions: ["Weddings", "Receptions", "Luxury Events"],
       images: [
-        "/images/placeholders/cat-chandeliers.jpg",
-        "/images/placeholders/hero-1.jpg",
+        "/images/placeholders/cat-chandeliers.webp",
+        "/images/placeholders/hero-1.webp",
       ],
       is_bestseller: true,
       is_new_arrival: true,
@@ -257,8 +319,8 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       available_colors: ["Ivory & Sage", "Blush Champagne", "Classic White"],
       occasions: ["Weddings", "Engagements", "Receptions"],
       images: [
-        "/images/placeholders/cat-flowers.jpg",
-        "/images/placeholders/hero-2.jpg",
+        "/images/placeholders/cat-flowers.webp",
+        "/images/placeholders/hero-2.webp",
       ],
       is_bestseller: true,
       is_new_arrival: false,
@@ -278,8 +340,8 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       available_colors: ["Royal Gold", "Rose Champagne"],
       occasions: ["Receptions", "Engagements", "Luxury Events"],
       images: [
-        "/images/placeholders/cat-vases-centerpieces.jpg",
-        "/images/placeholders/promo-editorial.jpg",
+        "/images/placeholders/cat-vases-centerpieces.webp",
+        "/images/placeholders/promo-editorial.webp",
       ],
       is_bestseller: false,
       is_new_arrival: true,
@@ -299,8 +361,8 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       available_colors: ["Antique Hammered Brass", "Burnished Gold"],
       occasions: ["Weddings", "Traditional Ceremonies"],
       images: [
-        "/images/placeholders/cat-traditional-urli.jpg",
-        "/images/placeholders/hero-3.jpg",
+        "/images/placeholders/cat-traditional-urli.webp",
+        "/images/placeholders/hero-3.webp",
       ],
       is_bestseller: true,
       is_new_arrival: false,
@@ -320,8 +382,8 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       available_colors: ["Warm Amber Gold", "Soft Ivory Glow"],
       occasions: ["Weddings", "Receptions", "Luxury Events"],
       images: [
-        "/images/placeholders/prod-led-lights.jpg",
-        "/images/placeholders/hero-2.jpg",
+        "/images/placeholders/prod-led-lights.webp",
+        "/images/placeholders/hero-2.webp",
       ],
       is_bestseller: false,
       is_new_arrival: true,
@@ -341,8 +403,8 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       available_colors: ["Ivory & Antique Gold", "Champagne Beige"],
       occasions: ["Weddings", "Engagements", "Receptions"],
       images: [
-        "/images/placeholders/prod-backdrop.jpg",
-        "/images/placeholders/about-showroom.jpg",
+        "/images/placeholders/prod-backdrop.webp",
+        "/images/placeholders/about-showroom.webp",
       ],
       is_bestseller: false,
       is_new_arrival: true,
@@ -362,8 +424,8 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       available_colors: ["Brushed Gold", "Matte Black"],
       occasions: ["Weddings", "Receptions", "Engagements"],
       images: [
-        "/images/placeholders/hero-2.jpg",
-        "/images/placeholders/cat-metal-props.jpg",
+        "/images/placeholders/hero-2.webp",
+        "/images/placeholders/cat-metal-props.webp",
       ],
       is_bestseller: false,
       is_new_arrival: true,
@@ -383,8 +445,8 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       available_colors: ["Royal Gold", "Antique Bronze"],
       occasions: ["Receptions", "Luxury Events", "Engagements"],
       images: [
-        "/images/placeholders/promo-editorial.jpg",
-        "/images/placeholders/cat-vases-centerpieces.jpg",
+        "/images/placeholders/promo-editorial.webp",
+        "/images/placeholders/cat-vases-centerpieces.webp",
       ],
       is_bestseller: false,
       is_new_arrival: true,
@@ -404,8 +466,8 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       available_colors: ["Ivory & Royal Gold", "Champagne & Emerald"],
       occasions: ["Weddings", "Traditional Ceremonies"],
       images: [
-        "/images/placeholders/hero-1.jpg",
-        "/images/placeholders/cat-chandeliers.jpg",
+        "/images/placeholders/hero-1.webp",
+        "/images/placeholders/cat-chandeliers.webp",
       ],
       is_bestseller: true,
       is_new_arrival: false,
@@ -425,8 +487,8 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       available_colors: ["Ivory & Antique Brass"],
       occasions: ["Weddings", "Traditional Ceremonies"],
       images: [
-        "/images/placeholders/hero-3.jpg",
-        "/images/placeholders/cat-traditional-urli.jpg",
+        "/images/placeholders/hero-3.webp",
+        "/images/placeholders/cat-traditional-urli.webp",
       ],
       is_bestseller: false,
       is_new_arrival: false,
@@ -479,7 +541,7 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       cta_link: "/products",
       secondary_cta_text: "Enquire on WhatsApp",
       secondary_cta_link: "whatsapp",
-      image_url: "/images/placeholders/hero-1.jpg",
+      image_url: "/images/placeholders/hero-1.webp",
       display_order: 1,
     },
     {
@@ -491,7 +553,7 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       cta_link: "/best-sellers",
       secondary_cta_text: "Enquire on WhatsApp",
       secondary_cta_link: "whatsapp",
-      image_url: "/images/placeholders/hero-2.jpg",
+      image_url: "/images/placeholders/hero-2.webp",
       display_order: 2,
     },
     {
@@ -503,7 +565,7 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       cta_link: "/gallery",
       secondary_cta_text: "Enquire on WhatsApp",
       secondary_cta_link: "whatsapp",
-      image_url: "/images/placeholders/hero-3.jpg",
+      image_url: "/images/placeholders/hero-3.webp",
       display_order: 3,
     },
     {
@@ -515,7 +577,7 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
       cta_link: "/products",
       secondary_cta_text: null,
       secondary_cta_link: null,
-      image_url: "/images/placeholders/promo-editorial.jpg",
+      image_url: "/images/placeholders/promo-editorial.webp",
       display_order: 1,
     },
   ];
@@ -543,56 +605,56 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
     {
       title: "Ivory Drape & Crystal Mandap Stage",
       category: "Weddings",
-      image_url: "/images/placeholders/hero-1.jpg",
+      image_url: "/images/placeholders/hero-1.webp",
       product_id: productIds[10] ?? null,
       caption: "Grand mandap styling with brushed gold arches and crystal chandeliers.",
     },
     {
       title: "Golden Aisle Pedestal Processional",
       category: "Receptions",
-      image_url: "/images/placeholders/hero-2.jpg",
+      image_url: "/images/placeholders/hero-2.webp",
       product_id: productIds[8] ?? null,
       caption: "Elevated gold pedestals with cascading white orchids and hurricane glass.",
     },
     {
       title: "Twilight Courtyard Brass & Pillar Setup",
       category: "Traditional Ceremonies",
-      image_url: "/images/placeholders/hero-3.jpg",
+      image_url: "/images/placeholders/hero-3.webp",
       product_id: productIds[11] ?? null,
       caption: "Carved ivory pillars paired with hammered brass urlis under twilight glow.",
     },
     {
       title: "Champagne Linen Candelabra Centerpiece",
       category: "Receptions",
-      image_url: "/images/placeholders/promo-editorial.jpg",
+      image_url: "/images/placeholders/promo-editorial.webp",
       product_id: productIds[9] ?? null,
       caption: "Sculptural gold candelabra and geometric centerpiece styling.",
     },
     {
       title: "Architectural Brushed Gold Arch",
       category: "Engagements",
-      image_url: "/images/placeholders/cat-metal-props.jpg",
+      image_url: "/images/placeholders/cat-metal-props.webp",
       product_id: productIds[0] ?? null,
       caption: "Minimalist gold frame ready for custom floral installation.",
     },
     {
       title: "Multi-Tier Crystal Ballroom Chandelier",
       category: "Lighting",
-      image_url: "/images/placeholders/cat-chandeliers.jpg",
+      image_url: "/images/placeholders/cat-chandeliers.webp",
       product_id: productIds[2] ?? null,
       caption: "Warm faceted crystal prism chandelier for luxury banquet stages.",
     },
     {
       title: "Carved Architectural Stage Backdrop",
       category: "Backdrops",
-      image_url: "/images/placeholders/prod-backdrop.jpg",
+      image_url: "/images/placeholders/prod-backdrop.webp",
       product_id: productIds[7] ?? null,
       caption: "Three-panel sculpted ivory and gold relief stage backdrop.",
     },
     {
       title: "Maaras Curated Showroom Vignette",
       category: "Showroom",
-      image_url: "/images/placeholders/about-showroom.jpg",
+      image_url: "/images/placeholders/about-showroom.webp",
       product_id: productIds[1] ?? null,
       caption: "Previewing structural props, classical columns, and botanical stems.",
     },
@@ -611,49 +673,49 @@ export async function initializeSchemaAndSeed(db: DbExec): Promise<void> {
   const instaData = [
     {
       caption: "Mandap canopy glow with crystal tiers & brushed gold frames #MaarasProps",
-      media_url: "/images/placeholders/hero-1.jpg",
+      media_url: "/images/placeholders/hero-1.webp",
       post_url: "https://www.instagram.com/maaras_props/",
       media_type: "image",
     },
     {
       caption: "Bridal aisle elegance with tall gold pedestals & white orchids",
-      media_url: "/images/placeholders/hero-2.jpg",
+      media_url: "/images/placeholders/hero-2.webp",
       post_url: "https://www.instagram.com/maaras_props/",
       media_type: "reel",
     },
     {
       caption: "Sculpted Corinthian pillars & brass urlis for heritage ceremonies",
-      media_url: "/images/placeholders/hero-3.jpg",
+      media_url: "/images/placeholders/hero-3.webp",
       post_url: "https://www.instagram.com/maaras_props/",
       media_type: "image",
     },
     {
       caption: "Champagne table styling featuring geometric vases & candle tapers",
-      media_url: "/images/placeholders/promo-editorial.jpg",
+      media_url: "/images/placeholders/promo-editorial.webp",
       post_url: "https://www.instagram.com/maaras_props/",
       media_type: "image",
     },
     {
       caption: "K9 crystal chandelier shimmer — ready for grand banquet halls",
-      media_url: "/images/placeholders/cat-chandeliers.jpg",
+      media_url: "/images/placeholders/cat-chandeliers.webp",
       post_url: "https://www.instagram.com/maaras_props/",
       media_type: "reel",
     },
     {
       caption: "Hand-hammered brass urli on lotus pedestal",
-      media_url: "/images/placeholders/cat-traditional-urli.jpg",
+      media_url: "/images/placeholders/cat-traditional-urli.webp",
       post_url: "https://www.instagram.com/maaras_props/",
       media_type: "image",
     },
     {
       caption: "Warm LED pathway lamps & crystal hanging pendants",
-      media_url: "/images/placeholders/prod-led-lights.jpg",
+      media_url: "/images/placeholders/prod-led-lights.webp",
       post_url: "https://www.instagram.com/maaras_props/",
       media_type: "image",
     },
     {
       caption: "Inside the studio — curated props for wedding stylists",
-      media_url: "/images/placeholders/about-showroom.jpg",
+      media_url: "/images/placeholders/about-showroom.webp",
       post_url: "https://www.instagram.com/maaras_props/",
       media_type: "image",
     },

@@ -26,7 +26,7 @@ export function HeroSection({ slides }: { slides: Banner[] }) {
           cta_link: "/products",
           secondary_cta_text: "Enquire on WhatsApp",
           secondary_cta_link: "whatsapp",
-          image_url: "/images/placeholders/hero-1.jpg",
+          image_url: "/images/placeholders/hero-1.webp",
           display_order: 1,
           is_active: true,
         },

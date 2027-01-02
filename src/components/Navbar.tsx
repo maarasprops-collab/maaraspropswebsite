@@ -199,7 +199,7 @@ export function Navbar({ categories }: { categories: Category[] }) {
                     >
                       <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-sm border border-[#C5A059]/30 bg-[#F3EDE0]">
                         <Image
-                          src={cat.image_url || "/images/placeholders/cat-metal-props.jpg"}
+                          src={cat.image_url || "/images/placeholders/cat-metal-props.webp"}
                           alt={cat.name}
                           fill
                           className="object-cover transition-transform duration-500 group-hover:scale-105"

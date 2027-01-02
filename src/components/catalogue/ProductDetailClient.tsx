@@ -39,7 +39,7 @@ export function ProductDetailClient({
   const images =
     product.images && product.images.length > 0
       ? product.images
-      : ["/images/placeholders/cat-metal-props.jpg"];
+      : ["/images/placeholders/cat-metal-props.webp"];
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);

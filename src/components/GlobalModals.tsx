@@ -127,7 +127,7 @@ export function GlobalModals() {
               name: askPriceProduct.name,
               productCode: askPriceProduct.product_code,
               slug: askPriceProduct.slug,
-              image: askPriceProduct.images?.[0] || "/images/placeholders/cat-metal-props.jpg",
+              image: askPriceProduct.images?.[0] || "/images/placeholders/cat-metal-props.webp",
               categoryName: askPriceProduct.category_name,
               quantity: apQty,
             },
@@ -184,7 +184,7 @@ export function GlobalModals() {
                     src={
                       quickViewProduct.images?.[qvImageIdx] ||
                       quickViewProduct.images?.[0] ||
-                      "/images/placeholders/cat-metal-props.jpg"
+                      "/images/placeholders/cat-metal-props.webp"
                     }
                     alt={quickViewProduct.name}
                     fill
@@ -568,7 +568,7 @@ export function GlobalModals() {
                     >
                       <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-sm bg-[#F3EDE0]">
                         <Image
-                          src={item.images?.[0] || "/images/placeholders/cat-metal-props.jpg"}
+                          src={item.images?.[0] || "/images/placeholders/cat-metal-props.webp"}
                           alt={item.name}
                           fill
                           className="object-cover"

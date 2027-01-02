@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
         parsed.name,
         slug,
         parsed.description ?? null,
-        parsed.image_url ?? "/images/placeholders/cat-metal-props.jpg",
+        parsed.image_url ?? "/images/placeholders/cat-metal-props.webp",
         parsed.display_order,
         parsed.is_active,
       ]

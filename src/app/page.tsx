@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     siteName: "MAARA’S PROPS",
     images: [
       {
-        url: "/images/placeholders/hero-1.jpg",
+        url: "/images/placeholders/hero-1.webp",
         width: 1200,
         height: 675,
         alt: "MAARA’S PROPS Luxury Wedding Props in Madurai",

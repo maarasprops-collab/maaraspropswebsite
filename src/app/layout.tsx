@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: settings.brandName,
       images: [
         {
-          url: "/images/placeholders/hero-1.jpg",
+          url: "/images/placeholders/hero-1.webp",
           width: 1200,
           height: 675,
           alt: `${settings.brandName} Luxury Wedding Props`,

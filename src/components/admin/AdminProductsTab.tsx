@@ -51,7 +51,7 @@ export function AdminProductsTab({
     setForm({
       ...EMPTY_FORM,
       category_id: categories[0]?.id || "",
-      images: ["/images/placeholders/cat-metal-props.jpg"],
+      images: ["/images/placeholders/cat-metal-props.webp"],
     });
     setEditing(true);
   };
@@ -130,7 +130,7 @@ export function AdminProductsTab({
         images:
           form.images.length > 0
             ? form.images
-            : ["/images/placeholders/cat-metal-props.jpg"],
+            : ["/images/placeholders/cat-metal-props.webp"],
         is_bestseller: form.is_bestseller,
         is_new_arrival: form.is_new_arrival,
         is_featured: form.is_featured,
@@ -501,7 +501,7 @@ export function AdminProductsTab({
                   <div className="flex items-center gap-3">
                     <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-sm bg-[#F3EDE0]">
                       <Image
-                        src={p.images?.[0] || "/images/placeholders/cat-metal-props.jpg"}
+                        src={p.images?.[0] || "/images/placeholders/cat-metal-props.webp"}
                         alt={p.name}
                         fill
                         className="object-cover"

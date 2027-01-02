@@ -19,7 +19,7 @@ export function ProductCard({ product }: { product: Product }) {
   } = useStore();
 
   const wishlisted = isWishlisted(product.id);
-  const primaryImage = product.images?.[0] || "/images/placeholders/cat-metal-props.jpg";
+  const primaryImage = product.images?.[0] || "/images/placeholders/cat-metal-props.webp";
   const siteUrl =
     typeof window !== "undefined"
       ? window.location.origin

@@ -3,7 +3,7 @@ import type { SiteSettings } from "@/types";
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   brandName: "MAARA’S PROPS",
   tagline: "PROPS AND DECOR",
-  logoUrl: "/images/maaras-logo.jpg",
+  logoUrl: "/images/maaras-logo.webp",
   announcementText: "Discover Premium Wedding & Event Décor Collections",
   announcementEnabled: true,
   whatsappNumber: "919080357926",
@@ -22,7 +22,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     "Every celebration deserves thoughtful spatial storytelling. Our collection brings together structural beauty, harmonious proportions, and versatile styling suited for intimate gatherings as well as grand wedding stages.",
   aboutCommitment:
     "We partner closely with wedding planners, floral designers, hospitality venues, and event stylists—providing attentive product guidance, consistent finish standards, and responsive support for single-piece and bulk décor enquiries.",
-  aboutImageUrl: "/images/placeholders/about-showroom.jpg",
+  aboutImageUrl: "/images/placeholders/about-showroom.webp",
   seoTitle: "MAARA’S PROPS | Luxury Wedding & Event Décor Collections",
   seoDescription:
     "Explore curated luxury wedding props, sculpted pillars, brushed gold arches, chandeliers, floral décor, and traditional brass pieces by Maara's Props.",
@@ -86,31 +86,31 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       title: "Weddings",
       slug: "Weddings",
       description: "Mandap structures, royal arches & aisle accents",
-      imageUrl: "/images/placeholders/hero-1.jpg",
+      imageUrl: "/images/placeholders/hero-1.webp",
     },
     {
       title: "Engagements",
       slug: "Engagements",
       description: "Intimate floral backdrops & sculptural pedestals",
-      imageUrl: "/images/placeholders/cat-metal-props.jpg",
+      imageUrl: "/images/placeholders/cat-metal-props.webp",
     },
     {
       title: "Receptions",
       slug: "Receptions",
       description: "Grand crystal chandeliers & candlelight centerpieces",
-      imageUrl: "/images/placeholders/hero-2.jpg",
+      imageUrl: "/images/placeholders/hero-2.webp",
     },
     {
       title: "Traditional Ceremonies",
       slug: "Traditional Ceremonies",
       description: "Hammered brass urlis, carved pillars & heritage motifs",
-      imageUrl: "/images/placeholders/hero-3.jpg",
+      imageUrl: "/images/placeholders/hero-3.webp",
     },
     {
       title: "Corporate & Luxury Events",
       slug: "Luxury Events",
       description: "Architectural light installations & editorial table styling",
-      imageUrl: "/images/placeholders/promo-editorial.jpg",
+      imageUrl: "/images/placeholders/promo-editorial.webp",
     },
   ],
   assetVerificationNotes: {

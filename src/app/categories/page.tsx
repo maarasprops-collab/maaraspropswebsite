@@ -40,7 +40,7 @@ export default async function CategoriesPage() {
               className="group relative aspect-[4/3] overflow-hidden bg-[#F3EDE0]"
             >
               <Image
-                src={cat.image_url || "/images/placeholders/cat-metal-props.jpg"}
+                src={cat.image_url || "/images/placeholders/cat-metal-props.webp"}
                 alt={cat.name}
                 fill
                 sizes="(max-width: 768px) 100vw, 33vw"
